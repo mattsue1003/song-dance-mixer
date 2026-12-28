@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>串歌動起來｜歌曲舞蹈有氧影片庫</title>
+<meta name="description" content="挑幾首歌，串成一卷自己的有氧舞蹈練習帶。單曲可以直接選，長影片也切好了歌曲段落。">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 64 42" aria-hidden="true"><rect x="1.5" y="1.5" width="61" height="39" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="20" r="7" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="44" cy="20" r="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14 40l5-8h26l5 8" fill="none" stroke="currentColor" stroke-width="3"/></svg><h1>串歌動起來</h1></div>
+  <nav class="tabs" role="tablist" aria-label="主要分頁">
+    <button role="tab" data-view="songs" aria-selected="true">選歌曲</button>
+    <button role="tab" data-view="longs" aria-selected="false">長影片分段</button>
+    <button role="tab" data-view="cutter" aria-selected="false">自己切段</button>
+    <button role="tab" data-view="saved" aria-selected="false">我的歌單</button>
+  </nav>
+  <button class="help" id="helpBtn">使用說明</button>
+</header>
+
+<div class="layout">
+<main id="main">
+
+<section id="v-songs" class="view">
+  <div class="searchrow">
+    <label class="search"><span class="sr">搜尋歌名、歌手或老師</span><input id="q" type="search" placeholder="搜尋歌名、歌手或老師" autocomplete="off"></label>
+    <select id="sort" aria-label="排序"><option value="mix">推薦順序</option><option value="t">歌名</option><option value="y">年代，舊到新</option><option value="slow">速度，慢到快</option><option value="len">長度，短到長</option></select>
+  </div>
+  <div class="filters" id="filters"></div>
+  <div class="count"><span id="count" aria-live="polite"></span><button class="link" id="clearF" hidden>清除條件</button></div>
+  <div class="grid" id="grid"></div>
+  <button class="more" id="more" hidden>再看更多歌曲</button>
+</section>
+
+<section id="v-longs" class="view" hidden>
+  <p class="lead">一支長影片裡有很多首歌，這裡已經依歌曲切開。點色塊就能把那一段加進練習帶，也可以和別支影片的歌混著排。</p>
+  <div class="filters" id="lfilters"></div>
+  <div id="longList"></div>
+</section>
+
+<section id="v-cutter" class="view" hidden>
+  <p class="lead">有喜歡的影片不在資料庫裡，貼上 YouTube 網址，邊看邊標出每首歌的開始和結束，就能一起串接。</p>
+  <form id="cutForm" class="cutform"><label for="cutUrl">YouTube 網址</label><div><input id="cutUrl" type="text" inputmode="url" placeholder="https://www.youtube.com/watch?v=…"><button class="btn">載入影片</button></div><p class="err" id="cutErr" role="alert"></p></form>
+  <div id="cutBox" hidden>
+    <div class="cutgrid">
+      <div><div class="frame"><div id="cutPlayer"></div></div>
+        <div class="cutbar" id="cutBar"></div>
+        <div class="jog"><button data-j="-10">−10 秒</button><button data-j="-1">−1 秒</button><output id="cutNow">0:00</output><button data-j="1">＋1 秒</button><button data-j="10">＋10 秒</button></div>
+      </div>
+      <div>
+        <div class="fld"><label for="cName">這一段的歌名</label><input id="cName" type="text" placeholder="例如：快樂的出帆"></div>
+        <div class="two">
+          <div class="fld"><label for="cA">開始</label><input id="cA" type="text" value="0:00"><button type="button" class="btn ghost" id="setA">用現在的時間</button></div>
+          <div class="fld"><label for="cB">結束</label><input id="cB" type="text" value="0:00"><button type="button" class="btn ghost" id="setB">用現在的時間</button></div>
+        </div>
+        <div class="fld"><span class="lab">姿勢</span><div class="seg" id="cPose"><button type="button" data-p="坐姿" aria-pressed="false">坐姿</button><button type="button" data-p="站姿" aria-pressed="true">站姿</button></div></div>
+        <button class="btn main" id="cSave">存成一段</button>
+        <p class="err" id="cMsg" role="status"></p>
+        <h3>這支影片已切的段落</h3><ol class="cutlist" id="cutList"></ol>
+      </div>
+    </div>
+  </div>
+  <h3 id="mineH" hidden>我切過的段落</h3><div class="grid" id="mineGrid"></div>
+</section>
+
+<section id="v-saved" class="view" hidden>
+  <h2>現成歌單</h2><p class="lead">不知道從哪裡開始，可以先載入一份，再換成自己喜歡的歌。</p>
+  <div class="presets" id="presets"></div>
+  <h2>我存的歌單</h2><div class="presets" id="savedList"></div>
+</section>
+</main>
+
+<aside class="deck" id="deck" aria-label="練習帶">
+  <button class="deckhandle" id="deckHandle" aria-expanded="false"><b>練習帶</b><span id="hSum">還沒選歌</span></button>
+  <div class="deckin">
+    <div class="jcard">
+      <input id="listName" type="text" value="我的練習帶" aria-label="歌單名稱" maxlength="30">
+      <div class="tot"><b id="total">0:00</b><span id="nSongs">0 首</span></div>
+      <div class="tape" id="tape" aria-hidden="true"></div>
+      <div class="legend"><span class="w">暖身</span><span class="m">主運動</span><span class="c">緩和</span></div>
+    </div>
+    <button class="btn main play" id="playAll">開始練習</button>
+    <details class="auto" id="autoBox"><summary>幫我自動排歌</summary>
+      <div class="fld"><span class="lab">總長度</span><div class="seg" id="aMin"><button data-v="10">10 分</button><button data-v="15">15 分</button><button data-v="20" class="on">20 分</button><button data-v="30">30 分</button><button data-v="45">45 分</button></div></div>
+      <div class="fld"><span class="lab">姿勢</span><div class="seg" id="aPose"><button data-v="" class="on">都可以</button><button data-v="坐姿">坐姿</button><button data-v="站姿">站姿</button></div></div>
+      <div class="fld"><span class="lab">語言</span><div class="seg" id="aLang"><button data-v="" class="on">都可以</button><button data-v="華台語">華語台語</button><button data-v="外語">外語</button></div></div>
+      <button class="btn" id="aGo">排一份</button>
+    </details>
+    <ol class="list" id="list"></ol>
+    <p class="empty" id="empty">在左邊的歌曲按「加入」，歌會依順序排在這裡，再按「開始練習」就會一首接一首播放。</p>
+    <div class="opts">
+      <label>歌與歌之間休息 <select id="gap"><option value="0">不休息</option><option value="5">5 秒</option><option value="10" selected>10 秒</option><option value="20">20 秒</option><option value="30">30 秒</option></select></label>
+      <label><input type="checkbox" id="loop"> 播完從頭再來</label>
+    </div>
+    <div class="acts"><button class="btn ghost" id="save">存起來</button><button class="btn ghost" id="share">分享</button><button class="btn ghost" id="print">列印歌單</button><button class="btn ghost" id="empt">清空</button></div>
+  </div>
+</aside>
+</div>
+
+<div class="stage" id="stage" hidden role="dialog" aria-modal="true" aria-label="播放練習帶">
+  <div class="sttop"><div class="now"><span id="stIdx"></span><b id="stName"></b><i id="stBy"></i></div><div class="stbtn"><button id="stFull">全螢幕</button><button id="stClose">結束練習</button></div></div>
+  <div class="stmid"><div class="frame big" id="bigFrame"><div id="player"></div></div>
+    <div class="rest" id="rest" hidden><p id="restHd">休息一下，喝口水</p><div class="cd" id="cd">10</div><p class="nx">下一首</p><h2 id="nxName"></h2><p id="nxBy"></p><button class="btn main" id="skipRest">馬上開始</button></div>
+    <div class="fail" id="fail" hidden></div></div>
+  <div class="stbot">
+    <div class="prog"><span id="tNow">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="這一段的進度"><span id="tEnd">0:00</span></div>
+    <div class="ctl"><button id="prev">上一首</button><button id="pp" class="pp">暫停</button><button id="next">下一首</button>
+      <button id="again" aria-pressed="false">重複這首</button>
+      <label>速度 <select id="rate"><option value="0.5">0.5 倍</option><option value="0.75">0.75 倍</option><option value="1" selected>正常</option><option value="1.25">1.25 倍</option><option value="1.5">1.5 倍</option></select></label></div>
+    <div class="tape play" id="tape2"></div>
+  </div>
+</div>
+
+<dialog id="dlg"><div id="dlgIn"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+<div id="printArea"></div>
+<footer class="foot">影片版權屬於各原頻道，這裡只用 YouTube 官方播放器嵌入播放。速度（每分鐘拍數）由程式估算，僅供排歌參考；運動時請量力而為。</footer>
+<script src="data.js"></script><script src="qr.js"></script><script src="app.js"></script>
+</body>
+</html>
